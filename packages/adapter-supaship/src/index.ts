@@ -8,8 +8,10 @@ import {
 } from '@supashiphq/javascript-sdk';
 import type { Adapter } from 'flags';
 
+export { getProviderData } from './provider';
 export type {
   FeatureContext,
+  FeaturesWithFallbacks as SupashipFeaturesWithFallbacks,
   FeatureValue as SupashipFeatureValue,
   NetworkConfig,
   SupaPlugin,
@@ -33,6 +35,7 @@ type AdapterResponse = {
 type CreateSupashipAdapterOptions = {
   sdkKey: string;
   environment: string;
+  features?: FeaturesWithFallbacks;
   context?: FeatureContext;
   sensitiveContextProperties?: string[];
   networkConfig?: NetworkConfig;
@@ -66,7 +69,7 @@ export function createSupashipAdapter(
     sdkKey: options.sdkKey,
     environment: options.environment,
     context: adapterContext,
-    features: {},
+    features: options.features ?? {},
     sensitiveContextProperties: options.sensitiveContextProperties,
     networkConfig: options.networkConfig,
     plugins: options.plugins,

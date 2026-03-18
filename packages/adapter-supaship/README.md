@@ -56,10 +56,38 @@ import { createSupashipAdapter } from "@flags-sdk/supaship";
 const customSupashipAdapter = createSupashipAdapter({
   sdkKey: process.env.SUPASHIP_SDK_KEY!,
   environment: "staging",
+  features: {
+    "new-header": false,
+    "theme-config": { style: "classic" },
+  },
   context: { app: "dashboard" },
   networkConfig: {
     requestTimeoutMs: 5000,
   },
+});
+```
+
+## Flags Explorer
+
+Use `getProviderData` in your discovery endpoint to expose Supaship flag metadata to Flags Explorer.
+
+```ts
+import { getProviderData, createFlagsDiscoveryEndpoint } from "flags/next";
+import { mergeProviderData } from "flags";
+import { getProviderData as getSupashipProviderData } from "@flags-sdk/supaship";
+import * as flags from "../../../../flags";
+
+export const GET = createFlagsDiscoveryEndpoint(async () => {
+  return mergeProviderData([
+    getProviderData(flags),
+    getSupashipProviderData({
+      features: {
+        "new-header": false,
+        "theme-config": { style: "classic" },
+      },
+      origin: (key) => `https://supaship.com/dashboard/features/${key}`,
+    }),
+  ]);
 });
 ```
 

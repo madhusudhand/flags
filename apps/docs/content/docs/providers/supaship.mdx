@@ -5,6 +5,7 @@ title: 'Supaship'
 The [Supaship](https://supaship.com/) provider contains support for Supaship feature flags.
 
 The `@flags-sdk/supaship` package provides an adapter for evaluating Supaship flags with the Flags SDK.
+It also exports `getProviderData` for Flags Explorer integration.
 
 <LearnMore icon="arrow" href="/providers">
   Learn more about Adapters
@@ -23,7 +24,7 @@ npm install @flags-sdk/supaship
 Set required variables:
 
 ```sh
-SUPASHIP_API_KEY=your-supaship-api-key
+SUPASHIP_SDK_KEY=your-supaship-sdk-key
 SUPASHIP_ENVIRONMENT=production
 ```
 
@@ -43,8 +44,11 @@ If you need custom client settings, create an adapter instance manually:
 import { createSupashipAdapter } from '@flags-sdk/supaship';
 
 const customSupashipAdapter = createSupashipAdapter({
-  apiKey: process.env.SUPASHIP_API_KEY,
+  sdkKey: process.env.SUPASHIP_SDK_KEY,
   environment: process.env.SUPASHIP_ENVIRONMENT,
+  features: {
+    'promo-banner': false,
+  },
   context: { app: 'dashboard' },
   networkConfig: {
     requestTimeoutMs: 5000,
@@ -105,6 +109,32 @@ export const promoBanner = flag<boolean, FeatureContext>({
   key: 'promo-banner',
   defaultValue: false,
   adapter: supashipAdapter.feature(),
+});
+```
+
+---
+
+## Flags Explorer
+
+To expose Supaship flag metadata to the [Flags Explorer](https://vercel.com/docs/flags/flags-explorer), provide `getProviderData` in your discovery endpoint.
+
+```ts title="app/.well-known/vercel/flags/route.ts#next"
+import { getProviderData, createFlagsDiscoveryEndpoint } from 'flags/next';
+import { mergeProviderData } from 'flags';
+import { getProviderData as getSupashipProviderData } from '@flags-sdk/supaship';
+import * as flags from '../../../../flags';
+
+export const GET = createFlagsDiscoveryEndpoint(async () => {
+  return mergeProviderData([
+    getProviderData(flags),
+    getSupashipProviderData({
+      features: {
+        'promo-banner': false,
+        'theme-config': { style: 'classic' },
+      },
+      origin: (key) => `https://supaship.com/dashboard/features/${key}`,
+    }),
+  ]);
 });
 ```
 

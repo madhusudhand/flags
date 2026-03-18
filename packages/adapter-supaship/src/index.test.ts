@@ -2,6 +2,7 @@ import type { ReadonlyRequestCookies } from 'flags';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createSupashipAdapter,
+  getProviderData,
   resetDefaultSupashipAdapter,
   supashipAdapter,
 } from '.';
@@ -161,5 +162,50 @@ describe('@flags-sdk/supaship', () => {
     });
 
     expect(supaClientConstructorMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('getProviderData returns hint when features are missing', async () => {
+    const providerData = await getProviderData();
+
+    expect(providerData.definitions).toEqual({});
+    expect(providerData.hints).toEqual([
+      {
+        key: 'supaship/missing-features',
+        text: 'No Supaship features provided. Pass `features` to getProviderData to enable Flags Explorer metadata.',
+      },
+    ]);
+  });
+
+  it('getProviderData maps fallback features to definitions', async () => {
+    const providerData = await getProviderData({
+      features: {
+        enabledFlag: false,
+        nullFlag: null,
+        objectFlag: { mode: 'dark' },
+      },
+      origin: (key: string) => `https://supaship.example/features/${key}`,
+    });
+
+    expect(providerData.hints).toEqual([]);
+    expect(providerData.definitions).toEqual({
+      enabledFlag: {
+        defaultValue: false,
+        options: [
+          { label: 'Off', value: false },
+          { label: 'On', value: true },
+        ],
+        origin: 'https://supaship.example/features/enabledFlag',
+      },
+      nullFlag: {
+        defaultValue: null,
+        options: [{ label: 'Null', value: null }],
+        origin: 'https://supaship.example/features/nullFlag',
+      },
+      objectFlag: {
+        defaultValue: { mode: 'dark' },
+        options: [{ label: 'Value', value: { mode: 'dark' } }],
+        origin: 'https://supaship.example/features/objectFlag',
+      },
+    });
   });
 });

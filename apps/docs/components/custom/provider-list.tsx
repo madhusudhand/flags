@@ -110,7 +110,7 @@ const providers: Provider[] = [
     name: 'Supaship',
     href: '/providers/supaship',
     logo: SupashipLogo,
-    badges: ['Adapter'],
+    badges: ['Adapter', 'Flags Explorer'],
     glowColor: '#e4f222',
     skipInvert: true,
   },
@@ -152,7 +152,7 @@ const featuredProviders: ProvidersList[] = [
 
 export function ProviderList({ featured }: { featured?: boolean }) {
   return (
-    <ul className="grid w-full list-none grid-cols-1 gap-3 p-0 md:grid-cols-[repeat(auto-fit,_minmax(300px,1fr))]">
+    <ul className="grid w-full list-none grid-cols-1 gap-3 p-0 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
       {providers
         .filter((provider) =>
           featured
